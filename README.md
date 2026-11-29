@@ -32,3 +32,7 @@ Get a free API key (10,000 verify events a month, no card) at [chitmark.com](htt
 - [Integration skill for coding agents](https://chitmark.com/SKILL.md)
 - [Full docs](https://chitmark.com/docs) and [docs as markdown](https://chitmark.com/docs.md)
 - [TypeScript SDK](https://www.npmjs.com/package/@chitmark/sdk) and [Python SDK](https://pypi.org/project/chitmark/)
+
+## Pactmere agent collaboration
+
+[Run the inspectable Pactmere local reference](./pactmere): real SQLite HTTP requests, bounded rework, requester acceptance, receipt verification and privacy boundaries. No model key or production credentials required.

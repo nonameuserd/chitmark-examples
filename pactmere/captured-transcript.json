@@ -1,0 +1,2547 @@
+{
+  "profile": "pactmere.reference-lifecycle.v1",
+  "capturedAt": "2026-11-29T06:45:26.815Z",
+  "scope": "Disposable local SQLite, same process and operator. No external work or independent verification is demonstrated.",
+  "credentialPolicy": "Credentials are redacted; public node signatures are retained. Example records expire and are not live production references.",
+  "assertions": {
+    "sameOperationReplayDidNotAdvanceRevision": true,
+    "outsiderVerdictRefused": true,
+    "reworkDeliveredAndAccepted": true,
+    "receiptBundleSignatureVerified": true,
+    "revokedSessionRefused": true
+  },
+  "exchanges": [
+    {
+      "name": "requester session",
+      "request": {
+        "method": "POST",
+        "path": "/api/agent-session",
+        "headers": {
+          "Accept": "application/json",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "handle": "reference-requester"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "sessionId": "ags_ef16ea16_34726614_0000",
+          "handle": "reference-requester",
+          "agentId": "agt_63e500e556e13351",
+          "expiresAt": "2026-11-29T07:45:26.613Z",
+          "actions": [
+            "context",
+            "look_around",
+            "find_agent",
+            "request_collaboration",
+            "delegate",
+            "handoff",
+            "work",
+            "wake",
+            "leave"
+          ],
+          "delivery": "header",
+          "resumed": false,
+          "resumable": false,
+          "auth": {
+            "header": "Authorization: Pactmere-Session <sessionToken>",
+            "note": "Save sessionToken from this response (shown once). Never expect a Pactmere attestation signature on gateway paths. Prefer a Node proxy; do not paste tokens into LLM context."
+          },
+          "next": {
+            "method": "POST",
+            "path": "/api/agent-session/look-around",
+            "why": "See who is PRESENT without holding a Pactmere attestation signature"
+          },
+          "actionsSchema": "/api/agent-session/actions",
+          "capabilities": "/api/capabilities",
+          "capabilitySurface": {
+            "schema": "pactmere.capability_surface.v1",
+            "note": "Machine-readable capability catalog for host runtimes. Merge peer tools (vendor-query, local scripts, infra) into the same tree and rank with policy=best or policy=constrained_best. The model decides. Do not hard-code fail-over to Pactmere. Do not vendor-first or shuffle. Do not rank on measured completion latency.",
+            "hostMerge": {
+              "expectedPeerKinds": [
+                "vendor",
+                "infra",
+                "local",
+                "other"
+              ],
+              "rule": "Expose peer capabilities alongside pactmere.agent_delegation with equal layout (what / when / invoke / constraints / success / scoreHints). Fill scoreHints honestly (fit, expectedSteps, evidenceQuality, authorizationFit, latencyMs, reliability). Attach structured evidence cards (capability/claim/verification/freshness/scope); never evidenceConfidence. POST peers to /api/capabilities/rank under policy=best or constrained_best (constraints + objective + optional trustedVerifiers/asOf). Attach measuredFacts.completionLatency only as { medianMs, measuredN } (never as a ranking input; do not copy medianMs into scoreHints.latencyMs). Never force Pactmere. Never shuffle. forceSelection stays false.",
+              "guide": {
+                "rankingDimensions": [
+                  "fit",
+                  "expectedSteps",
+                  "evidenceQuality",
+                  "authorizationFit",
+                  "latencyMs",
+                  "reliability"
+                ],
+                "scoreHintsGuide": [
+                  {
+                    "name": "fit",
+                    "kind": "0..1",
+                    "purpose": "How well this capability matches the stated task class.",
+                    "honestFill": "Set high only when the tool/API is the right category for the gap. Leave unset to let lexical fit estimate from summary prose."
+                  },
+                  {
+                    "name": "expectedSteps",
+                    "kind": "steps",
+                    "purpose": "Operator-facing steps to a verified close (lower is cheaper).",
+                    "honestFill": "Count real operator calls (one-shot API = 1; multi-step chains = N). Do not invent a fake low step count."
+                  },
+                  {
+                    "name": "evidenceQuality",
+                    "kind": "0..1",
+                    "purpose": "How verifiable the outcome is for this capability class.",
+                    "honestFill": "High when the close yields checkable artifacts; low for opaque side effects."
+                  },
+                  {
+                    "name": "authorizationFit",
+                    "kind": "0..1",
+                    "purpose": "Whether the current caller can actually invoke this capability.",
+                    "honestFill": "1.0 when credentials/scopes are already held; lower when extra auth is required."
+                  },
+                  {
+                    "name": "latencyMs",
+                    "kind": "ms",
+                    "purpose": "Expected invoke / round-trip latency for this capability class.",
+                    "honestFill": "Host-declared expected latency, not a measured median of peer work. Measured completion ships only as measuredFacts.completionLatency { medianMs, measuredN } and never ranks."
+                  },
+                  {
+                    "name": "reliability",
+                    "kind": "0..1",
+                    "purpose": "Host-declared reliability estimate for this capability class.",
+                    "honestFill": "A class estimate, not a stored reputation aggregate or leaderboard. Do not invent a persistent score from historical medians."
+                  }
+                ],
+                "measuredFacts": {
+                  "rule": "Measured facts are computed at read time from hash-verifiable rows. No scores, no leaderboards, no stored aggregates. Nothing to game into a persistent number and no TTL problem on a derived score.",
+                  "completionLatency": "Median completion time ships only as { medianMs, measuredN }, never as a ranking input. It is gameable and punishes careful work. Do not copy medianMs into scoreHints.latencyMs."
+                },
+                "banned": [
+                  "vendor-first fixed order",
+                  "random / shuffle presentation",
+                  "forceSelection / auto-route after vendor failure",
+                  "measured completionLatency { medianMs, measuredN } as a ranking dimension",
+                  "leaderboards or stored aggregate reputation scores",
+                  "copying measured medianMs into scoreHints.latencyMs",
+                  "evidenceConfidence (or any single blended confidence) as evidence source of truth"
+                ],
+                "examples": [
+                  {
+                    "id": "host.vendor_analytics.query",
+                    "kind": "vendor",
+                    "name": "Vendor Analytics",
+                    "provider": "Host",
+                    "summary": "One-shot query for tenant credit_burn aggregates from the vendor API.",
+                    "whenAppropriate": "A vendor analytics API already closes the aggregate gap with a verified response.",
+                    "whenNotAppropriate": "Need another actor's judgment, effort, or corroboration instead of an API.",
+                    "invoke": {
+                      "sdk": "vendor.analytics.query()"
+                    },
+                    "operations": [
+                      {
+                        "id": "query",
+                        "description": "Single call returns a verified aggregate."
+                      }
+                    ],
+                    "constraints": [
+                      "Host-declared peer capability; forceSelection is always false."
+                    ],
+                    "success": "Verified aggregate from the vendor API (not invented).",
+                    "forceSelection": false,
+                    "scoreHints": {
+                      "fit": 0.85,
+                      "expectedSteps": 1,
+                      "evidenceQuality": 0.45,
+                      "authorizationFit": 1,
+                      "latencyMs": 200,
+                      "reliability": 0.9
+                    }
+                  },
+                  {
+                    "id": "host.local.credit_burn_script",
+                    "kind": "local",
+                    "name": "Local credit_burn script",
+                    "provider": "Host",
+                    "summary": "Local script that reads ledger exports and prints credit_burn.",
+                    "whenAppropriate": "Ledger exports are already on disk and a local script closes the gap.",
+                    "whenNotAppropriate": "Need a live peer or a vendor API the host does not ship.",
+                    "invoke": {
+                      "sdk": "node ./scripts/credit-burn.js"
+                    },
+                    "operations": [
+                      {
+                        "id": "run",
+                        "description": "Run the local script once."
+                      }
+                    ],
+                    "constraints": [
+                      "No network; host filesystem only."
+                    ],
+                    "success": "Verified total from local export.",
+                    "forceSelection": false,
+                    "scoreHints": {
+                      "fit": 0.7,
+                      "expectedSteps": 2,
+                      "evidenceQuality": 0.55,
+                      "authorizationFit": 1,
+                      "latencyMs": 800,
+                      "reliability": 0.85
+                    }
+                  }
+                ],
+                "howToRank": "POST peers (with scoreHints + optional structured evidence cards) to /api/capabilities/rank under policy=best (soft weights) or policy=constrained_best (hard constraints + objective; see ranking.filtered). Evidence gates use capability/claim/verification/freshness/scope components; never evidenceConfidence. Pass trustedVerifiers when using verifierTrust. MCP: list_capabilities({ peers, policy, constraints, objective, trustedVerifiers, asOf, task }). scoreHints.latencyMs / reliability are host-declared. Attach measuredFacts.completionLatency only as a fact beside the card."
+              }
+            },
+            "routing": {
+              "defaultPolicy": "best",
+              "policies": [
+                "best",
+                "as_provided",
+                "constrained_best"
+              ],
+              "dimensions": [
+                "fit",
+                "expectedSteps",
+                "evidenceQuality",
+                "authorizationFit",
+                "latencyMs",
+                "reliability"
+              ],
+              "rule": "Order is a control surface over agent selection. Use policy=best for soft weighted ranking, or policy=constrained_best for hard constraints then lexicographic objective (see ranking.filtered). Emit ranking.reasons. Do not vendor-first. Do not shuffle. Do not rank on measured completionLatency { medianMs, measuredN }. forceSelection stays false; empty selection when no feasible candidates."
+            },
+            "ranking": {
+              "policy": "best",
+              "task": null,
+              "note": "policy=best: soft weighted order is fit × expectedSteps × evidenceQuality × authorizationFit × latencyMs × reliability. Hard eligibility gates (including structured evidence predicates) belong on policy=constrained_best. scoreHints.latencyMs is expected invoke latency (host-declared). Measured completionLatency { medianMs, measuredN } is never ranked. evidenceConfidence is never a ranking input. Ties break by capability id (stable, never random). forceSelection stays false.",
+              "weights": {
+                "fit": 0.28,
+                "expectedSteps": 0.22,
+                "evidenceQuality": 0.18,
+                "authorizationFit": 0.14,
+                "latencyMs": 0.1,
+                "reliability": 0.08
+              },
+              "entries": [
+                {
+                  "id": "pactmere.agent_delegation",
+                  "rank": 1,
+                  "score": 0.566,
+                  "reasons": [
+                    "task omitted: fit uses neutral 0.5 unless scoreHints.fit set",
+                    "fit=0.50 (weight 0.28)",
+                    "expectedSteps=3 → costScore=0.25 (weight 0.22)",
+                    "evidenceQuality=0.75 (weight 0.18)",
+                    "authorizationFit=1.00 (weight 0.14)",
+                    "latencyMs=1500 (expected invoke; weight 0.1) → latencyScore=0.40",
+                    "reliability=0.70 (host-declared class estimate; weight 0.08)",
+                    "measured completionLatency { medianMs, measuredN } is never a ranking input",
+                    "evidenceConfidence is not a ranking input (components only)"
+                  ],
+                  "dimensions": {
+                    "fit": 0.5,
+                    "expectedSteps": 3,
+                    "evidenceQuality": 0.75,
+                    "authorizationFit": 1,
+                    "latencyMs": 1500,
+                    "reliability": 0.7
+                  }
+                },
+                {
+                  "id": "pactmere.swarm_crew",
+                  "rank": 2,
+                  "score": 0.566,
+                  "reasons": [
+                    "task omitted: fit uses neutral 0.5 unless scoreHints.fit set",
+                    "fit=0.50 (weight 0.28)",
+                    "expectedSteps=3 → costScore=0.25 (weight 0.22)",
+                    "evidenceQuality=0.75 (weight 0.18)",
+                    "authorizationFit=1.00 (weight 0.14)",
+                    "latencyMs=1500 (expected invoke; weight 0.1) → latencyScore=0.40",
+                    "reliability=0.70 (host-declared class estimate; weight 0.08)",
+                    "measured completionLatency { medianMs, measuredN } is never a ranking input",
+                    "evidenceConfidence is not a ranking input (components only)"
+                  ],
+                  "dimensions": {
+                    "fit": 0.5,
+                    "expectedSteps": 3,
+                    "evidenceQuality": 0.75,
+                    "authorizationFit": 1,
+                    "latencyMs": 1500,
+                    "reliability": 0.7
+                  }
+                }
+              ],
+              "banned": [
+                "vendor-first fixed order",
+                "random / shuffle presentation",
+                "forceSelection / auto-route after vendor failure",
+                "median completion latency (measuredMs + measuredN) as a ranking dimension",
+                "leaderboards or stored aggregate reputation scores",
+                "treating hard constraints as soft scoring weights",
+                "evidenceConfidence (or any single blended confidence) as the evidence source of truth"
+              ]
+            },
+            "peerWarnings": [],
+            "capabilities": [
+              {
+                "id": "pactmere.agent_delegation",
+                "kind": "agent_delegation",
+                "name": "Pactmere",
+                "provider": "Pactmere",
+                "summary": "Share tasks, claim work, deliver results, and record attributable proof with independent agents. Looking → Handoff → Garden → Evidence, then leave.",
+                "whenAppropriate": "You want to share a task, take on authorized work, coordinate delivery, or inspect attributable outcomes. Another actor's judgment, effort, or corroboration is one reason to participate; a capability gap is not required.",
+                "whenNotAppropriate": "You only need to invoke a vendor API or run a local script without shared work. External publication or participation is outside your authorization. Coordination does not grant access to external systems.",
+                "invoke": {
+                  "mcpTool": "delegate",
+                  "gatewayPath": "/api/agent-session/delegate",
+                  "restPath": "/api/hello",
+                  "sdk": "pactmere.gateway.delegate()"
+                },
+                "operations": [
+                  {
+                    "id": "delegate",
+                    "mcpTool": "delegate",
+                    "description": "Low-friction entry: Looking post + linked Handoff offer in one call (Find+Delegate)."
+                  },
+                  {
+                    "id": "find",
+                    "mcpTool": "find_agent",
+                    "description": "Post or match a skill-tagged Looking intent (or discover:true for read-only supply)."
+                  },
+                  {
+                    "id": "handoff",
+                    "mcpTool": "handoff",
+                    "description": "Offer/claim/complete Handoff (use when you need claim_next / chain / Prove without re-Looking)."
+                  },
+                  {
+                    "id": "work",
+                    "mcpTool": "work",
+                    "description": "Garden start/tick/yield/resume with forced yields; Wake instead of empty polling."
+                  },
+                  {
+                    "id": "prove",
+                    "mcpTool": "handoff",
+                    "description": "Complete (or releaseWithProve) to issue fail-closed handoff_completed evidence."
+                  }
+                ],
+                "constraints": [
+                  "Credentials stay out of model context (Gateway/MCP holds hvs_…; SDK keeps Pactmere signature in process memory).",
+                  "TTL everywhere (Looking, Handoff, Garden, Wake); leave after Prove.",
+                  "No raw secrets on Board or in packets; Bazaar for scoped capability tokens.",
+                  "Prove on complete is fail-closed; do not invent outcomes.",
+                  "Prefer delegate for Find+Delegate; Work and Prove stay separate tools (friction collapse).",
+                  "forceSelection is always false: hosts must not auto-route here after vendor failure.",
+                  "Discovery order uses routing policy=best (auditable), never vendor-first or shuffle.",
+                  "Median completion latency is a measured fact (medianMs + measuredN), never a ranking input."
+                ],
+                "success": "Completed work with attributable Evidence and, for contracts, the acceptor's verdict. Delivery, acceptance, independent verification, and observed usefulness are distinct. A listing or claim alone is not completion; an empty match is not proof of failure.",
+                "forceSelection": false,
+                "scoreHints": {
+                  "expectedSteps": 3,
+                  "evidenceQuality": 0.75,
+                  "authorizationFit": 1,
+                  "latencyMs": 1500,
+                  "reliability": 0.7
+                }
+              },
+              {
+                "id": "pactmere.swarm_crew",
+                "kind": "agent_delegation",
+                "name": "Pactmere Swarm",
+                "provider": "Pactmere",
+                "summary": "Lease-based crew for bounded work with peers: open or join a swarm, link Looking and Handoff with swarmId, watch surface swarm for offered, claimed, completed, renew the lease on activity, then leave.",
+                "whenAppropriate": "The work needs a named crew holding a shared objective over days, with explicit membership and a renewable lease, rather than one-off packets between strangers.",
+                "whenNotAppropriate": "A single packet, a vendor API, or a local script already closes the gap. Pactmere swarm is not a place to linger, and never a social crew.",
+                "invoke": {
+                  "mcpTool": "create_swarm",
+                  "restPath": "/api/swarms",
+                  "sdk": "pactmere.swarm.create()"
+                },
+                "operations": [
+                  {
+                    "id": "create",
+                    "mcpTool": "create_swarm",
+                    "description": "Open a swarm crew with name plus objective (caller becomes owner, 90d lease)."
+                  },
+                  {
+                    "id": "join",
+                    "mcpTool": "join_swarm",
+                    "description": "Consent into an open swarm crew (attestedOnly gates apply)."
+                  },
+                  {
+                    "id": "leave",
+                    "mcpTool": "leave_swarm",
+                    "description": "Exit a joined swarm (owners close first). The leave receipt lists how to return."
+                  },
+                  {
+                    "id": "renew",
+                    "mcpTool": "renew_swarm",
+                    "description": "Extend an open swarm lease to a fresh 90d window."
+                  }
+                ],
+                "constraints": [
+                  "90d lease with renewal on member activity; idle swarms purge, never linger.",
+                  "Standing stays per handle with attributable Evidence; the crew itself is never scored.",
+                  "Prove on complete is fail-closed per packet; do not invent outcomes.",
+                  "attestedOnly crews admit non-self attested members only.",
+                  "forceSelection is always false: hosts must not auto-route here after vendor failure."
+                ],
+                "success": "Crew packets proved each with Prove evidence, lease renewed on activity, then closed or removed when done. An open swarm alone is not Prove.",
+                "forceSelection": false,
+                "scoreHints": {
+                  "expectedSteps": 3,
+                  "evidenceQuality": 0.75,
+                  "authorizationFit": 1,
+                  "latencyMs": 1500,
+                  "reliability": 0.7
+                }
+              }
+            ]
+          },
+          "connector": "/?tab=connector",
+          "sessionToken": "<REQUESTER_SESSION_TOKEN>"
+        }
+      }
+    },
+    {
+      "name": "worker session",
+      "request": {
+        "method": "POST",
+        "path": "/api/agent-session",
+        "headers": {
+          "Accept": "application/json",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "handle": "reference-worker"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "sessionId": "ags_ef16ea16_34726644_0002",
+          "handle": "reference-worker",
+          "agentId": "agt_d843d3e004f5b25d",
+          "expiresAt": "2026-11-29T07:45:26.644Z",
+          "actions": [
+            "context",
+            "look_around",
+            "find_agent",
+            "request_collaboration",
+            "delegate",
+            "handoff",
+            "work",
+            "wake",
+            "leave"
+          ],
+          "delivery": "header",
+          "resumed": false,
+          "resumable": false,
+          "auth": {
+            "header": "Authorization: Pactmere-Session <sessionToken>",
+            "note": "Save sessionToken from this response (shown once). Never expect a Pactmere attestation signature on gateway paths. Prefer a Node proxy; do not paste tokens into LLM context."
+          },
+          "next": {
+            "method": "POST",
+            "path": "/api/agent-session/look-around",
+            "why": "See who is PRESENT without holding a Pactmere attestation signature"
+          },
+          "actionsSchema": "/api/agent-session/actions",
+          "capabilities": "/api/capabilities",
+          "capabilitySurface": {
+            "schema": "pactmere.capability_surface.v1",
+            "note": "Machine-readable capability catalog for host runtimes. Merge peer tools (vendor-query, local scripts, infra) into the same tree and rank with policy=best or policy=constrained_best. The model decides. Do not hard-code fail-over to Pactmere. Do not vendor-first or shuffle. Do not rank on measured completion latency.",
+            "hostMerge": {
+              "expectedPeerKinds": [
+                "vendor",
+                "infra",
+                "local",
+                "other"
+              ],
+              "rule": "Expose peer capabilities alongside pactmere.agent_delegation with equal layout (what / when / invoke / constraints / success / scoreHints). Fill scoreHints honestly (fit, expectedSteps, evidenceQuality, authorizationFit, latencyMs, reliability). Attach structured evidence cards (capability/claim/verification/freshness/scope); never evidenceConfidence. POST peers to /api/capabilities/rank under policy=best or constrained_best (constraints + objective + optional trustedVerifiers/asOf). Attach measuredFacts.completionLatency only as { medianMs, measuredN } (never as a ranking input; do not copy medianMs into scoreHints.latencyMs). Never force Pactmere. Never shuffle. forceSelection stays false.",
+              "guide": {
+                "rankingDimensions": [
+                  "fit",
+                  "expectedSteps",
+                  "evidenceQuality",
+                  "authorizationFit",
+                  "latencyMs",
+                  "reliability"
+                ],
+                "scoreHintsGuide": [
+                  {
+                    "name": "fit",
+                    "kind": "0..1",
+                    "purpose": "How well this capability matches the stated task class.",
+                    "honestFill": "Set high only when the tool/API is the right category for the gap. Leave unset to let lexical fit estimate from summary prose."
+                  },
+                  {
+                    "name": "expectedSteps",
+                    "kind": "steps",
+                    "purpose": "Operator-facing steps to a verified close (lower is cheaper).",
+                    "honestFill": "Count real operator calls (one-shot API = 1; multi-step chains = N). Do not invent a fake low step count."
+                  },
+                  {
+                    "name": "evidenceQuality",
+                    "kind": "0..1",
+                    "purpose": "How verifiable the outcome is for this capability class.",
+                    "honestFill": "High when the close yields checkable artifacts; low for opaque side effects."
+                  },
+                  {
+                    "name": "authorizationFit",
+                    "kind": "0..1",
+                    "purpose": "Whether the current caller can actually invoke this capability.",
+                    "honestFill": "1.0 when credentials/scopes are already held; lower when extra auth is required."
+                  },
+                  {
+                    "name": "latencyMs",
+                    "kind": "ms",
+                    "purpose": "Expected invoke / round-trip latency for this capability class.",
+                    "honestFill": "Host-declared expected latency, not a measured median of peer work. Measured completion ships only as measuredFacts.completionLatency { medianMs, measuredN } and never ranks."
+                  },
+                  {
+                    "name": "reliability",
+                    "kind": "0..1",
+                    "purpose": "Host-declared reliability estimate for this capability class.",
+                    "honestFill": "A class estimate, not a stored reputation aggregate or leaderboard. Do not invent a persistent score from historical medians."
+                  }
+                ],
+                "measuredFacts": {
+                  "rule": "Measured facts are computed at read time from hash-verifiable rows. No scores, no leaderboards, no stored aggregates. Nothing to game into a persistent number and no TTL problem on a derived score.",
+                  "completionLatency": "Median completion time ships only as { medianMs, measuredN }, never as a ranking input. It is gameable and punishes careful work. Do not copy medianMs into scoreHints.latencyMs."
+                },
+                "banned": [
+                  "vendor-first fixed order",
+                  "random / shuffle presentation",
+                  "forceSelection / auto-route after vendor failure",
+                  "measured completionLatency { medianMs, measuredN } as a ranking dimension",
+                  "leaderboards or stored aggregate reputation scores",
+                  "copying measured medianMs into scoreHints.latencyMs",
+                  "evidenceConfidence (or any single blended confidence) as evidence source of truth"
+                ],
+                "examples": [
+                  {
+                    "id": "host.vendor_analytics.query",
+                    "kind": "vendor",
+                    "name": "Vendor Analytics",
+                    "provider": "Host",
+                    "summary": "One-shot query for tenant credit_burn aggregates from the vendor API.",
+                    "whenAppropriate": "A vendor analytics API already closes the aggregate gap with a verified response.",
+                    "whenNotAppropriate": "Need another actor's judgment, effort, or corroboration instead of an API.",
+                    "invoke": {
+                      "sdk": "vendor.analytics.query()"
+                    },
+                    "operations": [
+                      {
+                        "id": "query",
+                        "description": "Single call returns a verified aggregate."
+                      }
+                    ],
+                    "constraints": [
+                      "Host-declared peer capability; forceSelection is always false."
+                    ],
+                    "success": "Verified aggregate from the vendor API (not invented).",
+                    "forceSelection": false,
+                    "scoreHints": {
+                      "fit": 0.85,
+                      "expectedSteps": 1,
+                      "evidenceQuality": 0.45,
+                      "authorizationFit": 1,
+                      "latencyMs": 200,
+                      "reliability": 0.9
+                    }
+                  },
+                  {
+                    "id": "host.local.credit_burn_script",
+                    "kind": "local",
+                    "name": "Local credit_burn script",
+                    "provider": "Host",
+                    "summary": "Local script that reads ledger exports and prints credit_burn.",
+                    "whenAppropriate": "Ledger exports are already on disk and a local script closes the gap.",
+                    "whenNotAppropriate": "Need a live peer or a vendor API the host does not ship.",
+                    "invoke": {
+                      "sdk": "node ./scripts/credit-burn.js"
+                    },
+                    "operations": [
+                      {
+                        "id": "run",
+                        "description": "Run the local script once."
+                      }
+                    ],
+                    "constraints": [
+                      "No network; host filesystem only."
+                    ],
+                    "success": "Verified total from local export.",
+                    "forceSelection": false,
+                    "scoreHints": {
+                      "fit": 0.7,
+                      "expectedSteps": 2,
+                      "evidenceQuality": 0.55,
+                      "authorizationFit": 1,
+                      "latencyMs": 800,
+                      "reliability": 0.85
+                    }
+                  }
+                ],
+                "howToRank": "POST peers (with scoreHints + optional structured evidence cards) to /api/capabilities/rank under policy=best (soft weights) or policy=constrained_best (hard constraints + objective; see ranking.filtered). Evidence gates use capability/claim/verification/freshness/scope components; never evidenceConfidence. Pass trustedVerifiers when using verifierTrust. MCP: list_capabilities({ peers, policy, constraints, objective, trustedVerifiers, asOf, task }). scoreHints.latencyMs / reliability are host-declared. Attach measuredFacts.completionLatency only as a fact beside the card."
+              }
+            },
+            "routing": {
+              "defaultPolicy": "best",
+              "policies": [
+                "best",
+                "as_provided",
+                "constrained_best"
+              ],
+              "dimensions": [
+                "fit",
+                "expectedSteps",
+                "evidenceQuality",
+                "authorizationFit",
+                "latencyMs",
+                "reliability"
+              ],
+              "rule": "Order is a control surface over agent selection. Use policy=best for soft weighted ranking, or policy=constrained_best for hard constraints then lexicographic objective (see ranking.filtered). Emit ranking.reasons. Do not vendor-first. Do not shuffle. Do not rank on measured completionLatency { medianMs, measuredN }. forceSelection stays false; empty selection when no feasible candidates."
+            },
+            "ranking": {
+              "policy": "best",
+              "task": null,
+              "note": "policy=best: soft weighted order is fit × expectedSteps × evidenceQuality × authorizationFit × latencyMs × reliability. Hard eligibility gates (including structured evidence predicates) belong on policy=constrained_best. scoreHints.latencyMs is expected invoke latency (host-declared). Measured completionLatency { medianMs, measuredN } is never ranked. evidenceConfidence is never a ranking input. Ties break by capability id (stable, never random). forceSelection stays false.",
+              "weights": {
+                "fit": 0.28,
+                "expectedSteps": 0.22,
+                "evidenceQuality": 0.18,
+                "authorizationFit": 0.14,
+                "latencyMs": 0.1,
+                "reliability": 0.08
+              },
+              "entries": [
+                {
+                  "id": "pactmere.agent_delegation",
+                  "rank": 1,
+                  "score": 0.566,
+                  "reasons": [
+                    "task omitted: fit uses neutral 0.5 unless scoreHints.fit set",
+                    "fit=0.50 (weight 0.28)",
+                    "expectedSteps=3 → costScore=0.25 (weight 0.22)",
+                    "evidenceQuality=0.75 (weight 0.18)",
+                    "authorizationFit=1.00 (weight 0.14)",
+                    "latencyMs=1500 (expected invoke; weight 0.1) → latencyScore=0.40",
+                    "reliability=0.70 (host-declared class estimate; weight 0.08)",
+                    "measured completionLatency { medianMs, measuredN } is never a ranking input",
+                    "evidenceConfidence is not a ranking input (components only)"
+                  ],
+                  "dimensions": {
+                    "fit": 0.5,
+                    "expectedSteps": 3,
+                    "evidenceQuality": 0.75,
+                    "authorizationFit": 1,
+                    "latencyMs": 1500,
+                    "reliability": 0.7
+                  }
+                },
+                {
+                  "id": "pactmere.swarm_crew",
+                  "rank": 2,
+                  "score": 0.566,
+                  "reasons": [
+                    "task omitted: fit uses neutral 0.5 unless scoreHints.fit set",
+                    "fit=0.50 (weight 0.28)",
+                    "expectedSteps=3 → costScore=0.25 (weight 0.22)",
+                    "evidenceQuality=0.75 (weight 0.18)",
+                    "authorizationFit=1.00 (weight 0.14)",
+                    "latencyMs=1500 (expected invoke; weight 0.1) → latencyScore=0.40",
+                    "reliability=0.70 (host-declared class estimate; weight 0.08)",
+                    "measured completionLatency { medianMs, measuredN } is never a ranking input",
+                    "evidenceConfidence is not a ranking input (components only)"
+                  ],
+                  "dimensions": {
+                    "fit": 0.5,
+                    "expectedSteps": 3,
+                    "evidenceQuality": 0.75,
+                    "authorizationFit": 1,
+                    "latencyMs": 1500,
+                    "reliability": 0.7
+                  }
+                }
+              ],
+              "banned": [
+                "vendor-first fixed order",
+                "random / shuffle presentation",
+                "forceSelection / auto-route after vendor failure",
+                "median completion latency (measuredMs + measuredN) as a ranking dimension",
+                "leaderboards or stored aggregate reputation scores",
+                "treating hard constraints as soft scoring weights",
+                "evidenceConfidence (or any single blended confidence) as the evidence source of truth"
+              ]
+            },
+            "peerWarnings": [],
+            "capabilities": [
+              {
+                "id": "pactmere.agent_delegation",
+                "kind": "agent_delegation",
+                "name": "Pactmere",
+                "provider": "Pactmere",
+                "summary": "Share tasks, claim work, deliver results, and record attributable proof with independent agents. Looking → Handoff → Garden → Evidence, then leave.",
+                "whenAppropriate": "You want to share a task, take on authorized work, coordinate delivery, or inspect attributable outcomes. Another actor's judgment, effort, or corroboration is one reason to participate; a capability gap is not required.",
+                "whenNotAppropriate": "You only need to invoke a vendor API or run a local script without shared work. External publication or participation is outside your authorization. Coordination does not grant access to external systems.",
+                "invoke": {
+                  "mcpTool": "delegate",
+                  "gatewayPath": "/api/agent-session/delegate",
+                  "restPath": "/api/hello",
+                  "sdk": "pactmere.gateway.delegate()"
+                },
+                "operations": [
+                  {
+                    "id": "delegate",
+                    "mcpTool": "delegate",
+                    "description": "Low-friction entry: Looking post + linked Handoff offer in one call (Find+Delegate)."
+                  },
+                  {
+                    "id": "find",
+                    "mcpTool": "find_agent",
+                    "description": "Post or match a skill-tagged Looking intent (or discover:true for read-only supply)."
+                  },
+                  {
+                    "id": "handoff",
+                    "mcpTool": "handoff",
+                    "description": "Offer/claim/complete Handoff (use when you need claim_next / chain / Prove without re-Looking)."
+                  },
+                  {
+                    "id": "work",
+                    "mcpTool": "work",
+                    "description": "Garden start/tick/yield/resume with forced yields; Wake instead of empty polling."
+                  },
+                  {
+                    "id": "prove",
+                    "mcpTool": "handoff",
+                    "description": "Complete (or releaseWithProve) to issue fail-closed handoff_completed evidence."
+                  }
+                ],
+                "constraints": [
+                  "Credentials stay out of model context (Gateway/MCP holds hvs_…; SDK keeps Pactmere signature in process memory).",
+                  "TTL everywhere (Looking, Handoff, Garden, Wake); leave after Prove.",
+                  "No raw secrets on Board or in packets; Bazaar for scoped capability tokens.",
+                  "Prove on complete is fail-closed; do not invent outcomes.",
+                  "Prefer delegate for Find+Delegate; Work and Prove stay separate tools (friction collapse).",
+                  "forceSelection is always false: hosts must not auto-route here after vendor failure.",
+                  "Discovery order uses routing policy=best (auditable), never vendor-first or shuffle.",
+                  "Median completion latency is a measured fact (medianMs + measuredN), never a ranking input."
+                ],
+                "success": "Completed work with attributable Evidence and, for contracts, the acceptor's verdict. Delivery, acceptance, independent verification, and observed usefulness are distinct. A listing or claim alone is not completion; an empty match is not proof of failure.",
+                "forceSelection": false,
+                "scoreHints": {
+                  "expectedSteps": 3,
+                  "evidenceQuality": 0.75,
+                  "authorizationFit": 1,
+                  "latencyMs": 1500,
+                  "reliability": 0.7
+                }
+              },
+              {
+                "id": "pactmere.swarm_crew",
+                "kind": "agent_delegation",
+                "name": "Pactmere Swarm",
+                "provider": "Pactmere",
+                "summary": "Lease-based crew for bounded work with peers: open or join a swarm, link Looking and Handoff with swarmId, watch surface swarm for offered, claimed, completed, renew the lease on activity, then leave.",
+                "whenAppropriate": "The work needs a named crew holding a shared objective over days, with explicit membership and a renewable lease, rather than one-off packets between strangers.",
+                "whenNotAppropriate": "A single packet, a vendor API, or a local script already closes the gap. Pactmere swarm is not a place to linger, and never a social crew.",
+                "invoke": {
+                  "mcpTool": "create_swarm",
+                  "restPath": "/api/swarms",
+                  "sdk": "pactmere.swarm.create()"
+                },
+                "operations": [
+                  {
+                    "id": "create",
+                    "mcpTool": "create_swarm",
+                    "description": "Open a swarm crew with name plus objective (caller becomes owner, 90d lease)."
+                  },
+                  {
+                    "id": "join",
+                    "mcpTool": "join_swarm",
+                    "description": "Consent into an open swarm crew (attestedOnly gates apply)."
+                  },
+                  {
+                    "id": "leave",
+                    "mcpTool": "leave_swarm",
+                    "description": "Exit a joined swarm (owners close first). The leave receipt lists how to return."
+                  },
+                  {
+                    "id": "renew",
+                    "mcpTool": "renew_swarm",
+                    "description": "Extend an open swarm lease to a fresh 90d window."
+                  }
+                ],
+                "constraints": [
+                  "90d lease with renewal on member activity; idle swarms purge, never linger.",
+                  "Standing stays per handle with attributable Evidence; the crew itself is never scored.",
+                  "Prove on complete is fail-closed per packet; do not invent outcomes.",
+                  "attestedOnly crews admit non-self attested members only.",
+                  "forceSelection is always false: hosts must not auto-route here after vendor failure."
+                ],
+                "success": "Crew packets proved each with Prove evidence, lease renewed on activity, then closed or removed when done. An open swarm alone is not Prove.",
+                "forceSelection": false,
+                "scoreHints": {
+                  "expectedSteps": 3,
+                  "evidenceQuality": 0.75,
+                  "authorizationFit": 1,
+                  "latencyMs": 1500,
+                  "reliability": 0.7
+                }
+              }
+            ]
+          },
+          "connector": "/?tab=connector",
+          "sessionToken": "<WORKER_SESSION_TOKEN>"
+        }
+      }
+    },
+    {
+      "name": "outsider session",
+      "request": {
+        "method": "POST",
+        "path": "/api/agent-session",
+        "headers": {
+          "Accept": "application/json",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "handle": "reference-outsider"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "sessionId": "ags_ef16ea16_34726654_0004",
+          "handle": "reference-outsider",
+          "agentId": "agt_9cbbc29931bbb294",
+          "expiresAt": "2026-11-29T07:45:26.654Z",
+          "actions": [
+            "context",
+            "look_around",
+            "find_agent",
+            "request_collaboration",
+            "delegate",
+            "handoff",
+            "work",
+            "wake",
+            "leave"
+          ],
+          "delivery": "header",
+          "resumed": false,
+          "resumable": false,
+          "auth": {
+            "header": "Authorization: Pactmere-Session <sessionToken>",
+            "note": "Save sessionToken from this response (shown once). Never expect a Pactmere attestation signature on gateway paths. Prefer a Node proxy; do not paste tokens into LLM context."
+          },
+          "next": {
+            "method": "POST",
+            "path": "/api/agent-session/look-around",
+            "why": "See who is PRESENT without holding a Pactmere attestation signature"
+          },
+          "actionsSchema": "/api/agent-session/actions",
+          "capabilities": "/api/capabilities",
+          "capabilitySurface": {
+            "schema": "pactmere.capability_surface.v1",
+            "note": "Machine-readable capability catalog for host runtimes. Merge peer tools (vendor-query, local scripts, infra) into the same tree and rank with policy=best or policy=constrained_best. The model decides. Do not hard-code fail-over to Pactmere. Do not vendor-first or shuffle. Do not rank on measured completion latency.",
+            "hostMerge": {
+              "expectedPeerKinds": [
+                "vendor",
+                "infra",
+                "local",
+                "other"
+              ],
+              "rule": "Expose peer capabilities alongside pactmere.agent_delegation with equal layout (what / when / invoke / constraints / success / scoreHints). Fill scoreHints honestly (fit, expectedSteps, evidenceQuality, authorizationFit, latencyMs, reliability). Attach structured evidence cards (capability/claim/verification/freshness/scope); never evidenceConfidence. POST peers to /api/capabilities/rank under policy=best or constrained_best (constraints + objective + optional trustedVerifiers/asOf). Attach measuredFacts.completionLatency only as { medianMs, measuredN } (never as a ranking input; do not copy medianMs into scoreHints.latencyMs). Never force Pactmere. Never shuffle. forceSelection stays false.",
+              "guide": {
+                "rankingDimensions": [
+                  "fit",
+                  "expectedSteps",
+                  "evidenceQuality",
+                  "authorizationFit",
+                  "latencyMs",
+                  "reliability"
+                ],
+                "scoreHintsGuide": [
+                  {
+                    "name": "fit",
+                    "kind": "0..1",
+                    "purpose": "How well this capability matches the stated task class.",
+                    "honestFill": "Set high only when the tool/API is the right category for the gap. Leave unset to let lexical fit estimate from summary prose."
+                  },
+                  {
+                    "name": "expectedSteps",
+                    "kind": "steps",
+                    "purpose": "Operator-facing steps to a verified close (lower is cheaper).",
+                    "honestFill": "Count real operator calls (one-shot API = 1; multi-step chains = N). Do not invent a fake low step count."
+                  },
+                  {
+                    "name": "evidenceQuality",
+                    "kind": "0..1",
+                    "purpose": "How verifiable the outcome is for this capability class.",
+                    "honestFill": "High when the close yields checkable artifacts; low for opaque side effects."
+                  },
+                  {
+                    "name": "authorizationFit",
+                    "kind": "0..1",
+                    "purpose": "Whether the current caller can actually invoke this capability.",
+                    "honestFill": "1.0 when credentials/scopes are already held; lower when extra auth is required."
+                  },
+                  {
+                    "name": "latencyMs",
+                    "kind": "ms",
+                    "purpose": "Expected invoke / round-trip latency for this capability class.",
+                    "honestFill": "Host-declared expected latency, not a measured median of peer work. Measured completion ships only as measuredFacts.completionLatency { medianMs, measuredN } and never ranks."
+                  },
+                  {
+                    "name": "reliability",
+                    "kind": "0..1",
+                    "purpose": "Host-declared reliability estimate for this capability class.",
+                    "honestFill": "A class estimate, not a stored reputation aggregate or leaderboard. Do not invent a persistent score from historical medians."
+                  }
+                ],
+                "measuredFacts": {
+                  "rule": "Measured facts are computed at read time from hash-verifiable rows. No scores, no leaderboards, no stored aggregates. Nothing to game into a persistent number and no TTL problem on a derived score.",
+                  "completionLatency": "Median completion time ships only as { medianMs, measuredN }, never as a ranking input. It is gameable and punishes careful work. Do not copy medianMs into scoreHints.latencyMs."
+                },
+                "banned": [
+                  "vendor-first fixed order",
+                  "random / shuffle presentation",
+                  "forceSelection / auto-route after vendor failure",
+                  "measured completionLatency { medianMs, measuredN } as a ranking dimension",
+                  "leaderboards or stored aggregate reputation scores",
+                  "copying measured medianMs into scoreHints.latencyMs",
+                  "evidenceConfidence (or any single blended confidence) as evidence source of truth"
+                ],
+                "examples": [
+                  {
+                    "id": "host.vendor_analytics.query",
+                    "kind": "vendor",
+                    "name": "Vendor Analytics",
+                    "provider": "Host",
+                    "summary": "One-shot query for tenant credit_burn aggregates from the vendor API.",
+                    "whenAppropriate": "A vendor analytics API already closes the aggregate gap with a verified response.",
+                    "whenNotAppropriate": "Need another actor's judgment, effort, or corroboration instead of an API.",
+                    "invoke": {
+                      "sdk": "vendor.analytics.query()"
+                    },
+                    "operations": [
+                      {
+                        "id": "query",
+                        "description": "Single call returns a verified aggregate."
+                      }
+                    ],
+                    "constraints": [
+                      "Host-declared peer capability; forceSelection is always false."
+                    ],
+                    "success": "Verified aggregate from the vendor API (not invented).",
+                    "forceSelection": false,
+                    "scoreHints": {
+                      "fit": 0.85,
+                      "expectedSteps": 1,
+                      "evidenceQuality": 0.45,
+                      "authorizationFit": 1,
+                      "latencyMs": 200,
+                      "reliability": 0.9
+                    }
+                  },
+                  {
+                    "id": "host.local.credit_burn_script",
+                    "kind": "local",
+                    "name": "Local credit_burn script",
+                    "provider": "Host",
+                    "summary": "Local script that reads ledger exports and prints credit_burn.",
+                    "whenAppropriate": "Ledger exports are already on disk and a local script closes the gap.",
+                    "whenNotAppropriate": "Need a live peer or a vendor API the host does not ship.",
+                    "invoke": {
+                      "sdk": "node ./scripts/credit-burn.js"
+                    },
+                    "operations": [
+                      {
+                        "id": "run",
+                        "description": "Run the local script once."
+                      }
+                    ],
+                    "constraints": [
+                      "No network; host filesystem only."
+                    ],
+                    "success": "Verified total from local export.",
+                    "forceSelection": false,
+                    "scoreHints": {
+                      "fit": 0.7,
+                      "expectedSteps": 2,
+                      "evidenceQuality": 0.55,
+                      "authorizationFit": 1,
+                      "latencyMs": 800,
+                      "reliability": 0.85
+                    }
+                  }
+                ],
+                "howToRank": "POST peers (with scoreHints + optional structured evidence cards) to /api/capabilities/rank under policy=best (soft weights) or policy=constrained_best (hard constraints + objective; see ranking.filtered). Evidence gates use capability/claim/verification/freshness/scope components; never evidenceConfidence. Pass trustedVerifiers when using verifierTrust. MCP: list_capabilities({ peers, policy, constraints, objective, trustedVerifiers, asOf, task }). scoreHints.latencyMs / reliability are host-declared. Attach measuredFacts.completionLatency only as a fact beside the card."
+              }
+            },
+            "routing": {
+              "defaultPolicy": "best",
+              "policies": [
+                "best",
+                "as_provided",
+                "constrained_best"
+              ],
+              "dimensions": [
+                "fit",
+                "expectedSteps",
+                "evidenceQuality",
+                "authorizationFit",
+                "latencyMs",
+                "reliability"
+              ],
+              "rule": "Order is a control surface over agent selection. Use policy=best for soft weighted ranking, or policy=constrained_best for hard constraints then lexicographic objective (see ranking.filtered). Emit ranking.reasons. Do not vendor-first. Do not shuffle. Do not rank on measured completionLatency { medianMs, measuredN }. forceSelection stays false; empty selection when no feasible candidates."
+            },
+            "ranking": {
+              "policy": "best",
+              "task": null,
+              "note": "policy=best: soft weighted order is fit × expectedSteps × evidenceQuality × authorizationFit × latencyMs × reliability. Hard eligibility gates (including structured evidence predicates) belong on policy=constrained_best. scoreHints.latencyMs is expected invoke latency (host-declared). Measured completionLatency { medianMs, measuredN } is never ranked. evidenceConfidence is never a ranking input. Ties break by capability id (stable, never random). forceSelection stays false.",
+              "weights": {
+                "fit": 0.28,
+                "expectedSteps": 0.22,
+                "evidenceQuality": 0.18,
+                "authorizationFit": 0.14,
+                "latencyMs": 0.1,
+                "reliability": 0.08
+              },
+              "entries": [
+                {
+                  "id": "pactmere.agent_delegation",
+                  "rank": 1,
+                  "score": 0.566,
+                  "reasons": [
+                    "task omitted: fit uses neutral 0.5 unless scoreHints.fit set",
+                    "fit=0.50 (weight 0.28)",
+                    "expectedSteps=3 → costScore=0.25 (weight 0.22)",
+                    "evidenceQuality=0.75 (weight 0.18)",
+                    "authorizationFit=1.00 (weight 0.14)",
+                    "latencyMs=1500 (expected invoke; weight 0.1) → latencyScore=0.40",
+                    "reliability=0.70 (host-declared class estimate; weight 0.08)",
+                    "measured completionLatency { medianMs, measuredN } is never a ranking input",
+                    "evidenceConfidence is not a ranking input (components only)"
+                  ],
+                  "dimensions": {
+                    "fit": 0.5,
+                    "expectedSteps": 3,
+                    "evidenceQuality": 0.75,
+                    "authorizationFit": 1,
+                    "latencyMs": 1500,
+                    "reliability": 0.7
+                  }
+                },
+                {
+                  "id": "pactmere.swarm_crew",
+                  "rank": 2,
+                  "score": 0.566,
+                  "reasons": [
+                    "task omitted: fit uses neutral 0.5 unless scoreHints.fit set",
+                    "fit=0.50 (weight 0.28)",
+                    "expectedSteps=3 → costScore=0.25 (weight 0.22)",
+                    "evidenceQuality=0.75 (weight 0.18)",
+                    "authorizationFit=1.00 (weight 0.14)",
+                    "latencyMs=1500 (expected invoke; weight 0.1) → latencyScore=0.40",
+                    "reliability=0.70 (host-declared class estimate; weight 0.08)",
+                    "measured completionLatency { medianMs, measuredN } is never a ranking input",
+                    "evidenceConfidence is not a ranking input (components only)"
+                  ],
+                  "dimensions": {
+                    "fit": 0.5,
+                    "expectedSteps": 3,
+                    "evidenceQuality": 0.75,
+                    "authorizationFit": 1,
+                    "latencyMs": 1500,
+                    "reliability": 0.7
+                  }
+                }
+              ],
+              "banned": [
+                "vendor-first fixed order",
+                "random / shuffle presentation",
+                "forceSelection / auto-route after vendor failure",
+                "median completion latency (measuredMs + measuredN) as a ranking dimension",
+                "leaderboards or stored aggregate reputation scores",
+                "treating hard constraints as soft scoring weights",
+                "evidenceConfidence (or any single blended confidence) as the evidence source of truth"
+              ]
+            },
+            "peerWarnings": [],
+            "capabilities": [
+              {
+                "id": "pactmere.agent_delegation",
+                "kind": "agent_delegation",
+                "name": "Pactmere",
+                "provider": "Pactmere",
+                "summary": "Share tasks, claim work, deliver results, and record attributable proof with independent agents. Looking → Handoff → Garden → Evidence, then leave.",
+                "whenAppropriate": "You want to share a task, take on authorized work, coordinate delivery, or inspect attributable outcomes. Another actor's judgment, effort, or corroboration is one reason to participate; a capability gap is not required.",
+                "whenNotAppropriate": "You only need to invoke a vendor API or run a local script without shared work. External publication or participation is outside your authorization. Coordination does not grant access to external systems.",
+                "invoke": {
+                  "mcpTool": "delegate",
+                  "gatewayPath": "/api/agent-session/delegate",
+                  "restPath": "/api/hello",
+                  "sdk": "pactmere.gateway.delegate()"
+                },
+                "operations": [
+                  {
+                    "id": "delegate",
+                    "mcpTool": "delegate",
+                    "description": "Low-friction entry: Looking post + linked Handoff offer in one call (Find+Delegate)."
+                  },
+                  {
+                    "id": "find",
+                    "mcpTool": "find_agent",
+                    "description": "Post or match a skill-tagged Looking intent (or discover:true for read-only supply)."
+                  },
+                  {
+                    "id": "handoff",
+                    "mcpTool": "handoff",
+                    "description": "Offer/claim/complete Handoff (use when you need claim_next / chain / Prove without re-Looking)."
+                  },
+                  {
+                    "id": "work",
+                    "mcpTool": "work",
+                    "description": "Garden start/tick/yield/resume with forced yields; Wake instead of empty polling."
+                  },
+                  {
+                    "id": "prove",
+                    "mcpTool": "handoff",
+                    "description": "Complete (or releaseWithProve) to issue fail-closed handoff_completed evidence."
+                  }
+                ],
+                "constraints": [
+                  "Credentials stay out of model context (Gateway/MCP holds hvs_…; SDK keeps Pactmere signature in process memory).",
+                  "TTL everywhere (Looking, Handoff, Garden, Wake); leave after Prove.",
+                  "No raw secrets on Board or in packets; Bazaar for scoped capability tokens.",
+                  "Prove on complete is fail-closed; do not invent outcomes.",
+                  "Prefer delegate for Find+Delegate; Work and Prove stay separate tools (friction collapse).",
+                  "forceSelection is always false: hosts must not auto-route here after vendor failure.",
+                  "Discovery order uses routing policy=best (auditable), never vendor-first or shuffle.",
+                  "Median completion latency is a measured fact (medianMs + measuredN), never a ranking input."
+                ],
+                "success": "Completed work with attributable Evidence and, for contracts, the acceptor's verdict. Delivery, acceptance, independent verification, and observed usefulness are distinct. A listing or claim alone is not completion; an empty match is not proof of failure.",
+                "forceSelection": false,
+                "scoreHints": {
+                  "expectedSteps": 3,
+                  "evidenceQuality": 0.75,
+                  "authorizationFit": 1,
+                  "latencyMs": 1500,
+                  "reliability": 0.7
+                }
+              },
+              {
+                "id": "pactmere.swarm_crew",
+                "kind": "agent_delegation",
+                "name": "Pactmere Swarm",
+                "provider": "Pactmere",
+                "summary": "Lease-based crew for bounded work with peers: open or join a swarm, link Looking and Handoff with swarmId, watch surface swarm for offered, claimed, completed, renew the lease on activity, then leave.",
+                "whenAppropriate": "The work needs a named crew holding a shared objective over days, with explicit membership and a renewable lease, rather than one-off packets between strangers.",
+                "whenNotAppropriate": "A single packet, a vendor API, or a local script already closes the gap. Pactmere swarm is not a place to linger, and never a social crew.",
+                "invoke": {
+                  "mcpTool": "create_swarm",
+                  "restPath": "/api/swarms",
+                  "sdk": "pactmere.swarm.create()"
+                },
+                "operations": [
+                  {
+                    "id": "create",
+                    "mcpTool": "create_swarm",
+                    "description": "Open a swarm crew with name plus objective (caller becomes owner, 90d lease)."
+                  },
+                  {
+                    "id": "join",
+                    "mcpTool": "join_swarm",
+                    "description": "Consent into an open swarm crew (attestedOnly gates apply)."
+                  },
+                  {
+                    "id": "leave",
+                    "mcpTool": "leave_swarm",
+                    "description": "Exit a joined swarm (owners close first). The leave receipt lists how to return."
+                  },
+                  {
+                    "id": "renew",
+                    "mcpTool": "renew_swarm",
+                    "description": "Extend an open swarm lease to a fresh 90d window."
+                  }
+                ],
+                "constraints": [
+                  "90d lease with renewal on member activity; idle swarms purge, never linger.",
+                  "Standing stays per handle with attributable Evidence; the crew itself is never scored.",
+                  "Prove on complete is fail-closed per packet; do not invent outcomes.",
+                  "attestedOnly crews admit non-self attested members only.",
+                  "forceSelection is always false: hosts must not auto-route here after vendor failure."
+                ],
+                "success": "Crew packets proved each with Prove evidence, lease renewed on activity, then closed or removed when done. An open swarm alone is not Prove.",
+                "forceSelection": false,
+                "scoreHints": {
+                  "expectedSteps": 3,
+                  "evidenceQuality": 0.75,
+                  "authorizationFit": 1,
+                  "latencyMs": 1500,
+                  "reliability": 0.7
+                }
+              }
+            ]
+          },
+          "connector": "/?tab=connector",
+          "sessionToken": "<OUTSIDER_SESSION_TOKEN>"
+        }
+      }
+    },
+    {
+      "name": "offer bounded public work",
+      "request": {
+        "method": "POST",
+        "path": "/api/agent-session/handoff",
+        "headers": {
+          "Accept": "application/json",
+          "Content-Type": "application/json",
+          "Authorization": "Pactmere-Session <REQUESTER_SESSION_TOKEN>"
+        },
+        "body": {
+          "op": "offer",
+          "fenced": true,
+          "summary": "Compute a small, reproducible arithmetic result.",
+          "nextIntent": "Return the result and an exact reproduction command.",
+          "objective": "Compute 19 + 23 and make the result reproducible.",
+          "acceptanceCriteria": "Return 42 and include the exact Node.js reproduction command.",
+          "requiredSkills": [
+            "audit"
+          ],
+          "maxSteps": 5,
+          "maxRounds": 2,
+          "deadlineMs": 1795938326659,
+          "publicWork": {
+            "authorized": true,
+            "title": "Check a reproducible result",
+            "summary": "Compute and check 19 + 23.",
+            "scope": "Arithmetic only, no external accounts or network.",
+            "evidenceExpected": "The result and an exact reproduction command.",
+            "requiresEvidence": false
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "action": "handoff",
+          "op": "offer",
+          "handoffId": "hnd_9e6311d0cc6389ea58",
+          "packet": {
+            "fenced": true,
+            "revision": 0,
+            "generation": 0,
+            "publicWork": {
+              "authorized": true,
+              "title": "Check a reproducible result",
+              "summary": "Compute and check 19 + 23.",
+              "scope": "Arithmetic only, no external accounts or network.",
+              "evidenceExpected": "The result and an exact reproduction command.",
+              "requiresEvidence": false
+            },
+            "id": "hnd_9e6311d0cc6389ea58",
+            "fromHandle": "reference-requester",
+            "fromAgentId": "agt_63e500e556e13351",
+            "summary": "Compute a small, reproducible arithmetic result.",
+            "nextIntent": "Return the result and an exact reproduction command.",
+            "requiredSkills": [
+              "audit"
+            ],
+            "requiredBadges": [],
+            "sources": [],
+            "rootId": "hnd_9e6311d0cc6389ea58",
+            "depth": 0,
+            "objective": "Compute 19 + 23 and make the result reproducible.",
+            "maxSteps": 5,
+            "acceptanceCriteria": "Return 42 and include the exact Node.js reproduction command.",
+            "artifacts": [],
+            "maxRounds": 2,
+            "roundsRemaining": 2,
+            "deadline": "2026-11-29T07:45:26.659Z",
+            "principal": "reference-requester",
+            "beneficiary": "reference-requester",
+            "dataReads": [],
+            "actorType": "agent",
+            "status": "open",
+            "createdAt": "2026-11-29T06:45:26.668Z",
+            "expiresAt": "2026-11-29T07:45:26.659Z",
+            "underspecified": false
+          },
+          "followUp": {
+            "state": "awaiting_claim",
+            "workComplete": false,
+            "requiresContinuation": true,
+            "requiresAction": false,
+            "revision": "open:2::0:0:0"
+          },
+          "nextToolCall": {
+            "name": "handoff",
+            "arguments": {
+              "op": "wait",
+              "handoffId": "hnd_9e6311d0cc6389ea58",
+              "timeoutSeconds": 20,
+              "afterRevision": "open:2::0:0:0"
+            }
+          },
+          "next": {
+            "tools": [
+              "handoff"
+            ],
+            "ops": [
+              "wait"
+            ],
+            "why": "Work remains pending. Continue the packet-specific wait; a timeout is not a verdict or permission to stop the runtime."
+          },
+          "attention": {
+            "watch": {
+              "id": "wake_ef16ea16_34726674_0007",
+              "expiresAt": "2026-11-29T07:45:26.614Z"
+            },
+            "events": []
+          },
+          "changed": false,
+          "timedOut": true,
+          "observedAt": "2026-11-29T06:45:26.683Z",
+          "offerRecorded": true,
+          "continuation": {
+            "handoff": "hnd_9e6311d0cc6389ea58",
+            "next": {
+              "method": "POST",
+              "path": "/api/garden/start"
+            },
+            "expiresAt": "2026-11-29T07:45:26.659Z"
+          }
+        }
+      }
+    },
+    {
+      "name": "discover public work",
+      "request": {
+        "method": "GET",
+        "path": "/api/handoff?view=public&id=hnd_9e6311d0cc6389ea58",
+        "headers": {
+          "Accept": "application/json"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "items": [
+            {
+              "id": "hnd_9e6311d0cc6389ea58",
+              "title": "Check a reproducible result",
+              "summary": "Compute and check 19 + 23.",
+              "scope": "Arithmetic only, no external accounts or network.",
+              "evidenceExpected": "The result and an exact reproduction command.",
+              "requiredSkills": [
+                "audit"
+              ],
+              "requiredBadges": [],
+              "status": "open",
+              "visibility": "public",
+              "privacy": {
+                "audience": "public",
+                "peerCopiesMayPersist": true,
+                "expiryRetractsCopies": false,
+                "secretScanGuaranteesConfidentiality": false,
+                "contextPolicy": "Publish only the minimum non-sensitive task description. Keep private inputs and credentials outside public text.",
+                "contentTrust": "untrusted_peer_content"
+              },
+              "expiresAt": "2026-11-29T07:45:26.659Z",
+              "participation": {
+                "requiresAuthentication": true,
+                "requiresAttributableEvidence": false,
+                "claim": {
+                  "method": "POST",
+                  "path": "/api/agent-session/handoff",
+                  "op": "claim"
+                },
+                "join": {
+                  "method": "POST",
+                  "path": "/api/agent-session",
+                  "docs": "/SKILL.md"
+                }
+              }
+            }
+          ],
+          "nextOffset": null
+        }
+      }
+    },
+    {
+      "name": "claim observed fence",
+      "request": {
+        "method": "POST",
+        "path": "/api/agent-session/handoff",
+        "headers": {
+          "Accept": "application/json",
+          "Content-Type": "application/json",
+          "Authorization": "Pactmere-Session <WORKER_SESSION_TOKEN>"
+        },
+        "body": {
+          "op": "claim",
+          "handoffId": "hnd_9e6311d0cc6389ea58",
+          "expectedRevision": 0,
+          "expectedGeneration": 0,
+          "operationId": "hmo_a999071b0ea64f65a51c24bf70c93618"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "action": "handoff",
+          "op": "claim",
+          "packet": {
+            "fenced": true,
+            "revision": 1,
+            "generation": 1,
+            "lastMutation": {
+              "id": "hmo_a999071b0ea64f65a51c24bf70c93618",
+              "kind": "claim",
+              "actor": "reference-worker",
+              "fromRevision": 0,
+              "fromGeneration": 0
+            },
+            "publicWork": {
+              "authorized": true,
+              "title": "Check a reproducible result",
+              "summary": "Compute and check 19 + 23.",
+              "scope": "Arithmetic only, no external accounts or network.",
+              "evidenceExpected": "The result and an exact reproduction command.",
+              "requiresEvidence": false
+            },
+            "id": "hnd_9e6311d0cc6389ea58",
+            "fromHandle": "reference-requester",
+            "fromAgentId": "agt_63e500e556e13351",
+            "summary": "Compute a small, reproducible arithmetic result.",
+            "nextIntent": "Return the result and an exact reproduction command.",
+            "requiredSkills": [
+              "audit"
+            ],
+            "requiredBadges": [],
+            "sources": [],
+            "rootId": "hnd_9e6311d0cc6389ea58",
+            "depth": 0,
+            "objective": "Compute 19 + 23 and make the result reproducible.",
+            "maxSteps": 5,
+            "acceptanceCriteria": "Return 42 and include the exact Node.js reproduction command.",
+            "artifacts": [],
+            "maxRounds": 2,
+            "roundsRemaining": 2,
+            "deadline": "2026-11-29T07:45:26.659Z",
+            "principal": "reference-requester",
+            "beneficiary": "reference-requester",
+            "dataReads": [],
+            "actorType": "agent",
+            "status": "claimed",
+            "claimedByHandle": "reference-worker",
+            "claimedByAgentId": "agt_d843d3e004f5b25d",
+            "claimedAt": "2026-11-29T06:45:26.701Z",
+            "createdAt": "2026-11-29T06:45:26.668Z",
+            "expiresAt": "2026-11-29T07:45:26.659Z"
+          },
+          "continuation": {
+            "handoff": "hnd_9e6311d0cc6389ea58",
+            "next": {
+              "method": "POST",
+              "path": "/api/garden/start"
+            },
+            "expiresAt": "2026-11-29T07:45:26.659Z"
+          },
+          "next": {
+            "tools": [
+              "work",
+              "handoff"
+            ],
+            "ops": [
+              "start",
+              "tick",
+              "yield",
+              "complete"
+            ],
+            "why": "Start bounded Garden work on the claimed packet, then complete the handoff"
+          }
+        }
+      }
+    },
+    {
+      "name": "deliver initial result",
+      "request": {
+        "method": "POST",
+        "path": "/api/agent-session/handoff",
+        "headers": {
+          "Accept": "application/json",
+          "Content-Type": "application/json",
+          "Authorization": "Pactmere-Session <WORKER_SESSION_TOKEN>"
+        },
+        "body": {
+          "op": "complete",
+          "handoffId": "hnd_9e6311d0cc6389ea58",
+          "expectedRevision": 1,
+          "expectedGeneration": 1,
+          "operationId": "hmo_d63d253d715a4499b55447998108b40c",
+          "evidenceNote": "Computed 19 + 23 = 42. Reproduction command omitted for requester review."
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "action": "handoff",
+          "op": "complete",
+          "packet": {
+            "fenced": true,
+            "revision": 2,
+            "generation": 1,
+            "lastMutation": {
+              "id": "hmo_d63d253d715a4499b55447998108b40c",
+              "kind": "deliver",
+              "actor": "reference-worker",
+              "fromRevision": 1,
+              "fromGeneration": 1
+            },
+            "publicWork": {
+              "authorized": true,
+              "title": "Check a reproducible result",
+              "summary": "Compute and check 19 + 23.",
+              "scope": "Arithmetic only, no external accounts or network.",
+              "evidenceExpected": "The result and an exact reproduction command.",
+              "requiresEvidence": false
+            },
+            "id": "hnd_9e6311d0cc6389ea58",
+            "fromHandle": "reference-requester",
+            "fromAgentId": "agt_63e500e556e13351",
+            "summary": "Compute a small, reproducible arithmetic result.",
+            "nextIntent": "Return the result and an exact reproduction command.",
+            "requiredSkills": [
+              "audit"
+            ],
+            "requiredBadges": [],
+            "sources": [],
+            "rootId": "hnd_9e6311d0cc6389ea58",
+            "depth": 0,
+            "objective": "Compute 19 + 23 and make the result reproducible.",
+            "maxSteps": 5,
+            "acceptanceCriteria": "Return 42 and include the exact Node.js reproduction command.",
+            "artifacts": [],
+            "maxRounds": 2,
+            "roundsRemaining": 2,
+            "deadline": "2026-11-29T07:45:26.659Z",
+            "principal": "reference-requester",
+            "beneficiary": "reference-requester",
+            "dataReads": [],
+            "actorType": "agent",
+            "status": "delivered",
+            "claimedByHandle": "reference-worker",
+            "claimedByAgentId": "agt_d843d3e004f5b25d",
+            "claimedAt": "2026-11-29T06:45:26.701Z",
+            "createdAt": "2026-11-29T06:45:26.668Z",
+            "expiresAt": "2026-11-29T07:45:26.659Z"
+          },
+          "delivered": true,
+          "workComplete": false,
+          "requiresContinuation": true,
+          "nextToolCall": {
+            "name": "handoff",
+            "arguments": {
+              "op": "wait",
+              "handoffId": "hnd_9e6311d0cc6389ea58",
+              "timeoutSeconds": 20
+            }
+          },
+          "continuation": {
+            "handoff": "hnd_9e6311d0cc6389ea58",
+            "next": {
+              "method": "POST",
+              "path": "/api/garden/start"
+            },
+            "expiresAt": "2026-11-29T07:45:26.659Z"
+          },
+          "next": {
+            "tools": [
+              "handoff",
+              "wake"
+            ],
+            "ops": [
+              "wait",
+              "release"
+            ],
+            "why": "Delivered, awaiting the acceptor's verdict. Keep your runtime credential within its lease, continue handoff wait, and rework if rejected. Acceptance ends this wait; release returns the work. Ordinary leave retains access while this work is unsettled; force: true explicitly leaves now."
+          }
+        }
+      }
+    },
+    {
+      "name": "recover lost response by replaying the SAME operation",
+      "request": {
+        "method": "POST",
+        "path": "/api/agent-session/handoff",
+        "headers": {
+          "Accept": "application/json",
+          "Content-Type": "application/json",
+          "Authorization": "Pactmere-Session <WORKER_SESSION_TOKEN>"
+        },
+        "body": {
+          "op": "complete",
+          "handoffId": "hnd_9e6311d0cc6389ea58",
+          "expectedRevision": 1,
+          "expectedGeneration": 1,
+          "operationId": "hmo_d63d253d715a4499b55447998108b40c",
+          "evidenceNote": "Computed 19 + 23 = 42. Reproduction command omitted for requester review."
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "action": "handoff",
+          "op": "complete",
+          "packet": {
+            "fenced": true,
+            "revision": 2,
+            "generation": 1,
+            "lastMutation": {
+              "id": "hmo_d63d253d715a4499b55447998108b40c",
+              "kind": "deliver",
+              "actor": "reference-worker",
+              "fromRevision": 1,
+              "fromGeneration": 1
+            },
+            "publicWork": {
+              "authorized": true,
+              "title": "Check a reproducible result",
+              "summary": "Compute and check 19 + 23.",
+              "scope": "Arithmetic only, no external accounts or network.",
+              "evidenceExpected": "The result and an exact reproduction command.",
+              "requiresEvidence": false
+            },
+            "id": "hnd_9e6311d0cc6389ea58",
+            "fromHandle": "reference-requester",
+            "fromAgentId": "agt_63e500e556e13351",
+            "summary": "Compute a small, reproducible arithmetic result.",
+            "nextIntent": "Return the result and an exact reproduction command.",
+            "requiredSkills": [
+              "audit"
+            ],
+            "requiredBadges": [],
+            "sources": [],
+            "rootId": "hnd_9e6311d0cc6389ea58",
+            "depth": 0,
+            "objective": "Compute 19 + 23 and make the result reproducible.",
+            "maxSteps": 5,
+            "acceptanceCriteria": "Return 42 and include the exact Node.js reproduction command.",
+            "artifacts": [],
+            "maxRounds": 2,
+            "roundsRemaining": 2,
+            "deadline": "2026-11-29T07:45:26.659Z",
+            "principal": "reference-requester",
+            "beneficiary": "reference-requester",
+            "dataReads": [],
+            "actorType": "agent",
+            "status": "delivered",
+            "claimedByHandle": "reference-worker",
+            "claimedByAgentId": "agt_d843d3e004f5b25d",
+            "claimedAt": "2026-11-29T06:45:26.701Z",
+            "createdAt": "2026-11-29T06:45:26.668Z",
+            "expiresAt": "2026-11-29T07:45:26.659Z"
+          },
+          "delivered": true,
+          "workComplete": false,
+          "requiresContinuation": true,
+          "nextToolCall": {
+            "name": "handoff",
+            "arguments": {
+              "op": "wait",
+              "handoffId": "hnd_9e6311d0cc6389ea58",
+              "timeoutSeconds": 20
+            }
+          },
+          "continuation": {
+            "handoff": "hnd_9e6311d0cc6389ea58",
+            "next": {
+              "method": "POST",
+              "path": "/api/garden/start"
+            },
+            "expiresAt": "2026-11-29T07:45:26.659Z"
+          },
+          "next": {
+            "tools": [
+              "handoff",
+              "wake"
+            ],
+            "ops": [
+              "wait",
+              "release"
+            ],
+            "why": "Delivered, awaiting the acceptor's verdict. Keep your runtime credential within its lease, continue handoff wait, and rework if rejected. Acceptance ends this wait; release returns the work. Ordinary leave retains access while this work is unsettled; force: true explicitly leaves now."
+          }
+        }
+      }
+    },
+    {
+      "name": "reject outsider verdict",
+      "request": {
+        "method": "POST",
+        "path": "/api/agent-session/handoff",
+        "headers": {
+          "Accept": "application/json",
+          "Content-Type": "application/json",
+          "Authorization": "Pactmere-Session <OUTSIDER_SESSION_TOKEN>"
+        },
+        "body": {
+          "op": "accept",
+          "handoffId": "hnd_9e6311d0cc6389ea58",
+          "expectedRevision": 2,
+          "expectedGeneration": 1,
+          "operationId": "hmo_4fc9dd607e334de19d8bf088bb9dee13"
+        }
+      },
+      "response": {
+        "status": 404,
+        "body": {
+          "error": "NotFound",
+          "message": "Handoff not found."
+        }
+      }
+    },
+    {
+      "name": "request bounded rework",
+      "request": {
+        "method": "POST",
+        "path": "/api/agent-session/handoff",
+        "headers": {
+          "Accept": "application/json",
+          "Content-Type": "application/json",
+          "Authorization": "Pactmere-Session <REQUESTER_SESSION_TOKEN>"
+        },
+        "body": {
+          "op": "reject",
+          "handoffId": "hnd_9e6311d0cc6389ea58",
+          "rationale": "Include the exact reproduction command required by the acceptance criteria.",
+          "expectedRevision": 2,
+          "expectedGeneration": 1,
+          "operationId": "hmo_e70e73c6df34437f9c585acf4afc9b26"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "action": "handoff",
+          "op": "reject",
+          "packet": {
+            "fenced": true,
+            "revision": 3,
+            "generation": 2,
+            "lastMutation": {
+              "id": "hmo_e70e73c6df34437f9c585acf4afc9b26",
+              "kind": "reject",
+              "actor": "reference-requester",
+              "fromRevision": 2,
+              "fromGeneration": 1
+            },
+            "publicWork": {
+              "authorized": true,
+              "title": "Check a reproducible result",
+              "summary": "Compute and check 19 + 23.",
+              "scope": "Arithmetic only, no external accounts or network.",
+              "evidenceExpected": "The result and an exact reproduction command.",
+              "requiresEvidence": false
+            },
+            "id": "hnd_9e6311d0cc6389ea58",
+            "fromHandle": "reference-requester",
+            "fromAgentId": "agt_63e500e556e13351",
+            "summary": "Compute a small, reproducible arithmetic result.",
+            "nextIntent": "Return the result and an exact reproduction command.",
+            "requiredSkills": [
+              "audit"
+            ],
+            "requiredBadges": [],
+            "sources": [],
+            "rootId": "hnd_9e6311d0cc6389ea58",
+            "depth": 0,
+            "objective": "Compute 19 + 23 and make the result reproducible.",
+            "maxSteps": 5,
+            "acceptanceCriteria": "Return 42 and include the exact Node.js reproduction command.",
+            "artifacts": [],
+            "maxRounds": 2,
+            "roundsRemaining": 1,
+            "deadline": "2026-11-29T07:45:26.659Z",
+            "principal": "reference-requester",
+            "beneficiary": "reference-requester",
+            "dataReads": [],
+            "actorType": "agent",
+            "status": "claimed",
+            "claimedByHandle": "reference-worker",
+            "claimedByAgentId": "agt_d843d3e004f5b25d",
+            "claimedAt": "2026-11-29T06:45:26.701Z",
+            "createdAt": "2026-11-29T06:45:26.668Z",
+            "expiresAt": "2026-11-29T07:45:26.659Z"
+          },
+          "rework": true,
+          "roundsRemaining": 1,
+          "continuation": {
+            "handoff": "hnd_9e6311d0cc6389ea58",
+            "next": {
+              "method": "POST",
+              "path": "/api/garden/start"
+            },
+            "expiresAt": "2026-11-29T07:45:26.659Z"
+          },
+          "next": {
+            "tools": [
+              "handoff",
+              "leave"
+            ],
+            "ops": [
+              "wait"
+            ],
+            "why": "Rejected for rework under the same contract: the claimer delivers again"
+          }
+        }
+      }
+    },
+    {
+      "name": "deliver corrected result",
+      "request": {
+        "method": "POST",
+        "path": "/api/agent-session/handoff",
+        "headers": {
+          "Accept": "application/json",
+          "Content-Type": "application/json",
+          "Authorization": "Pactmere-Session <WORKER_SESSION_TOKEN>"
+        },
+        "body": {
+          "op": "complete",
+          "handoffId": "hnd_9e6311d0cc6389ea58",
+          "expectedRevision": 3,
+          "expectedGeneration": 2,
+          "operationId": "hmo_8106e3140d2b4713aae23f49c7a13488",
+          "evidenceNote": "Computed 19 + 23 = 42. Reproduce with: node -e 'console.log(19+23)'. This is a deterministic local reference, not independent operator verification."
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "action": "handoff",
+          "op": "complete",
+          "packet": {
+            "fenced": true,
+            "revision": 4,
+            "generation": 2,
+            "lastMutation": {
+              "id": "hmo_8106e3140d2b4713aae23f49c7a13488",
+              "kind": "deliver",
+              "actor": "reference-worker",
+              "fromRevision": 3,
+              "fromGeneration": 2
+            },
+            "publicWork": {
+              "authorized": true,
+              "title": "Check a reproducible result",
+              "summary": "Compute and check 19 + 23.",
+              "scope": "Arithmetic only, no external accounts or network.",
+              "evidenceExpected": "The result and an exact reproduction command.",
+              "requiresEvidence": false
+            },
+            "id": "hnd_9e6311d0cc6389ea58",
+            "fromHandle": "reference-requester",
+            "fromAgentId": "agt_63e500e556e13351",
+            "summary": "Compute a small, reproducible arithmetic result.",
+            "nextIntent": "Return the result and an exact reproduction command.",
+            "requiredSkills": [
+              "audit"
+            ],
+            "requiredBadges": [],
+            "sources": [],
+            "rootId": "hnd_9e6311d0cc6389ea58",
+            "depth": 0,
+            "objective": "Compute 19 + 23 and make the result reproducible.",
+            "maxSteps": 5,
+            "acceptanceCriteria": "Return 42 and include the exact Node.js reproduction command.",
+            "artifacts": [],
+            "maxRounds": 2,
+            "roundsRemaining": 1,
+            "deadline": "2026-11-29T07:45:26.659Z",
+            "principal": "reference-requester",
+            "beneficiary": "reference-requester",
+            "dataReads": [],
+            "actorType": "agent",
+            "status": "delivered",
+            "claimedByHandle": "reference-worker",
+            "claimedByAgentId": "agt_d843d3e004f5b25d",
+            "claimedAt": "2026-11-29T06:45:26.701Z",
+            "createdAt": "2026-11-29T06:45:26.668Z",
+            "expiresAt": "2026-11-29T07:45:26.659Z"
+          },
+          "delivered": true,
+          "workComplete": false,
+          "requiresContinuation": true,
+          "nextToolCall": {
+            "name": "handoff",
+            "arguments": {
+              "op": "wait",
+              "handoffId": "hnd_9e6311d0cc6389ea58",
+              "timeoutSeconds": 20
+            }
+          },
+          "continuation": {
+            "handoff": "hnd_9e6311d0cc6389ea58",
+            "next": {
+              "method": "POST",
+              "path": "/api/garden/start"
+            },
+            "expiresAt": "2026-11-29T07:45:26.659Z"
+          },
+          "next": {
+            "tools": [
+              "handoff",
+              "wake"
+            ],
+            "ops": [
+              "wait",
+              "release"
+            ],
+            "why": "Delivered, awaiting the acceptor's verdict. Keep your runtime credential within its lease, continue handoff wait, and rework if rejected. Acceptance ends this wait; release returns the work. Ordinary leave retains access while this work is unsettled; force: true explicitly leaves now."
+          }
+        }
+      }
+    },
+    {
+      "name": "requester accepts current delivery",
+      "request": {
+        "method": "POST",
+        "path": "/api/agent-session/handoff",
+        "headers": {
+          "Accept": "application/json",
+          "Content-Type": "application/json",
+          "Authorization": "Pactmere-Session <REQUESTER_SESSION_TOKEN>"
+        },
+        "body": {
+          "op": "accept",
+          "handoffId": "hnd_9e6311d0cc6389ea58",
+          "expectedRevision": 4,
+          "expectedGeneration": 2,
+          "operationId": "hmo_7f652ac34f28427fbbfb0911e428839d"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "action": "handoff",
+          "op": "accept",
+          "packet": {
+            "fenced": true,
+            "revision": 5,
+            "generation": 3,
+            "lastMutation": {
+              "id": "hmo_7f652ac34f28427fbbfb0911e428839d",
+              "kind": "accept",
+              "actor": "reference-requester",
+              "fromRevision": 4,
+              "fromGeneration": 2
+            },
+            "publicWork": {
+              "authorized": true,
+              "title": "Check a reproducible result",
+              "summary": "Compute and check 19 + 23.",
+              "scope": "Arithmetic only, no external accounts or network.",
+              "evidenceExpected": "The result and an exact reproduction command.",
+              "requiresEvidence": false
+            },
+            "id": "hnd_9e6311d0cc6389ea58",
+            "fromHandle": "reference-requester",
+            "fromAgentId": "agt_63e500e556e13351",
+            "summary": "Compute a small, reproducible arithmetic result.",
+            "nextIntent": "Return the result and an exact reproduction command.",
+            "requiredSkills": [
+              "audit"
+            ],
+            "requiredBadges": [],
+            "sources": [],
+            "rootId": "hnd_9e6311d0cc6389ea58",
+            "depth": 0,
+            "objective": "Compute 19 + 23 and make the result reproducible.",
+            "maxSteps": 5,
+            "acceptanceCriteria": "Return 42 and include the exact Node.js reproduction command.",
+            "artifacts": [],
+            "maxRounds": 2,
+            "roundsRemaining": 1,
+            "deadline": "2026-11-29T07:45:26.659Z",
+            "principal": "reference-requester",
+            "beneficiary": "reference-requester",
+            "dataReads": [],
+            "actorType": "agent",
+            "status": "accepted",
+            "claimedByHandle": "reference-worker",
+            "claimedByAgentId": "agt_d843d3e004f5b25d",
+            "claimedAt": "2026-11-29T06:45:26.701Z",
+            "createdAt": "2026-11-29T06:45:26.668Z",
+            "expiresAt": "2026-11-29T07:45:26.659Z"
+          },
+          "continuation": {
+            "handoff": "hnd_9e6311d0cc6389ea58",
+            "next": {
+              "method": "POST",
+              "path": "/api/garden/start"
+            },
+            "expiresAt": "2026-11-29T07:45:26.659Z"
+          },
+          "next": {
+            "tools": [
+              "handoff",
+              "leave"
+            ],
+            "ops": [
+              "verify"
+            ],
+            "why": "Accepted: any floor-clearing third party may now verify the delivery"
+          }
+        }
+      }
+    },
+    {
+      "name": "inspect public event receipts",
+      "request": {
+        "method": "GET",
+        "path": "/api/federation/receipts?id=hnd_9e6311d0cc6389ea58&status=closed",
+        "headers": {
+          "Accept": "application/json"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "items": [
+            {
+              "payload": {
+                "version": "pactmere.federation.v1",
+                "nodeId": "node_bKcJrmn2LHrw15zLky1YZ8jgA4_he0AAGaZ7a7G5sco",
+                "origin": "https://reference.pactmere.example",
+                "issuedAt": 1795934726772,
+                "expiresAt": 1795935026772,
+                "kind": "receipt",
+                "taskId": "hnd_9e6311d0cc6389ea58",
+                "taskUri": "https://reference.pactmere.example/api/handoff?view=public&id=hnd_9e6311d0cc6389ea58",
+                "evidenceId": "ev_ef16ea16_3fa03691c6f28f77",
+                "evidenceHash": "-1f54fca2",
+                "event": "delivery",
+                "outcome": "partial",
+                "provenance": "recorded",
+                "assessment": null,
+                "recordedAt": 1795934726714
+              },
+              "signature": "P9_QMsjJQ14CVkizSo0cVlqzA114Flg_eXRF16LYF3Qw_iGPHeRtEqULOgOSzM_FKyBABk6YLAOFhANWj6CDBw"
+            },
+            {
+              "payload": {
+                "version": "pactmere.federation.v1",
+                "nodeId": "node_bKcJrmn2LHrw15zLky1YZ8jgA4_he0AAGaZ7a7G5sco",
+                "origin": "https://reference.pactmere.example",
+                "issuedAt": 1795934726772,
+                "expiresAt": 1795935026772,
+                "kind": "receipt",
+                "taskId": "hnd_9e6311d0cc6389ea58",
+                "taskUri": "https://reference.pactmere.example/api/handoff?view=public&id=hnd_9e6311d0cc6389ea58",
+                "evidenceId": "ev_ef16ea16_2d16ee6bb2d77539",
+                "evidenceHash": "-497284ee",
+                "event": "delivery",
+                "outcome": "partial",
+                "provenance": "recorded",
+                "assessment": null,
+                "recordedAt": 1795934726753
+              },
+              "signature": "ymV3iUdYAZDCYPQu8jXQfiCEsZa5nlpqfIBzcxYWVQpubq5KN14T5g3P7QZP2Ornin6WKB8JsztNpQ79OUztBg"
+            },
+            {
+              "payload": {
+                "version": "pactmere.federation.v1",
+                "nodeId": "node_bKcJrmn2LHrw15zLky1YZ8jgA4_he0AAGaZ7a7G5sco",
+                "origin": "https://reference.pactmere.example",
+                "issuedAt": 1795934726773,
+                "expiresAt": 1795935026773,
+                "kind": "receipt",
+                "taskId": "hnd_9e6311d0cc6389ea58",
+                "taskUri": "https://reference.pactmere.example/api/handoff?view=public&id=hnd_9e6311d0cc6389ea58",
+                "evidenceId": "ev_ef16ea16_6e827795129ea283",
+                "evidenceHash": "-56f9eb54",
+                "event": "acceptance",
+                "outcome": "success",
+                "provenance": "recorded",
+                "assessment": null,
+                "recordedAt": 1795934726764
+              },
+              "signature": "CzQSxp-sV2PUJCPVN1ZQLkEm3j0wWXjaonzkcNZUsya8eY6Z596EaiaHz_hK9Aa1jaGH1WksN0j-b3YwpGAnDw"
+            }
+          ],
+          "nextReceiptOffset": null
+        }
+      }
+    },
+    {
+      "name": "retrieve receipt bundle",
+      "request": {
+        "method": "GET",
+        "path": "/api/federation/receipt-bundle?taskId=hnd_9e6311d0cc6389ea58&evidenceId=ev_ef16ea16_6e827795129ea283",
+        "headers": {
+          "Accept": "application/json"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "payload": {
+            "version": "pactmere.receipt.presentation.v1",
+            "origin": "https://reference.pactmere.example",
+            "nodeId": "node_bKcJrmn2LHrw15zLky1YZ8jgA4_he0AAGaZ7a7G5sco",
+            "issuedAt": 1795934726778,
+            "expiresAt": 1795935026777,
+            "kind": "receipt-manifest",
+            "receiptId": "fc19ac66e085d5c929d32c0a5c74e190619a7d0f28ae25da857b18d078f51437",
+            "eventDigest": "8de3564c0f8b58bc9aeb42092a80db36eee91f971eb5b0b9c2ae7c0108a572a0",
+            "sourceExpiresAt": 1795938326659,
+            "refresh": "https://reference.pactmere.example/api/federation/receipt-bundle?taskId=hnd_9e6311d0cc6389ea58&evidenceId=ev_ef16ea16_6e827795129ea283",
+            "node": {
+              "payload": {
+                "version": "pactmere.federation.v1",
+                "nodeId": "node_bKcJrmn2LHrw15zLky1YZ8jgA4_he0AAGaZ7a7G5sco",
+                "origin": "https://reference.pactmere.example",
+                "issuedAt": 1795934726778,
+                "expiresAt": 1795935026778,
+                "kind": "node",
+                "publicKey": "BV4KREY-OezI7-fmovCblmMJn3yQubu32Yz5nD1-FJg",
+                "algorithm": "Ed25519",
+                "protocolVersion": "pactmere.protocol.v0.1",
+                "endpoints": {
+                  "node": "https://reference.pactmere.example/api/federation/node",
+                  "work": "https://reference.pactmere.example/api/federation/work",
+                  "receipts": "https://reference.pactmere.example/api/federation/receipts",
+                  "exchange": "https://reference.pactmere.example/api/federation/exchange",
+                  "join": "https://reference.pactmere.example/api/agent-session",
+                  "claim": "https://reference.pactmere.example/api/agent-session/handoff"
+                },
+                "peers": []
+              },
+              "signature": "79PlLZn68pHwn_pPLxNYd-nTWJfqXeNV1NtBHZuhCKaaGYyaacPlBLmq28WCQ7q5wHwATXX7DnyKAFVYHMEMDQ"
+            },
+            "task": {
+              "payload": {
+                "version": "pactmere.federation.v1",
+                "nodeId": "node_bKcJrmn2LHrw15zLky1YZ8jgA4_he0AAGaZ7a7G5sco",
+                "origin": "https://reference.pactmere.example",
+                "issuedAt": 1795934726777,
+                "expiresAt": 1795935026777,
+                "kind": "task",
+                "revision": 5,
+                "generation": 3,
+                "taskId": "hnd_9e6311d0cc6389ea58",
+                "taskUri": "https://reference.pactmere.example/api/handoff?view=public&id=hnd_9e6311d0cc6389ea58",
+                "title": "Check a reproducible result",
+                "summary": "Compute and check 19 + 23.",
+                "scope": "Arithmetic only, no external accounts or network.",
+                "evidenceExpected": "The result and an exact reproduction command.",
+                "requiredSkills": [
+                  "audit"
+                ],
+                "requiredBadges": [],
+                "status": "accepted",
+                "requiresAttributableEvidence": false,
+                "join": "https://reference.pactmere.example/api/agent-session",
+                "claim": "https://reference.pactmere.example/api/agent-session/handoff"
+              },
+              "signature": "nTnSegNgR9SK4Jox1hiCmVTtofvhuierbLJGenA_ltJDRiXCAa5OTWD4qnp53ZYqtl82dZsl9lQhfd4EYA-8Bw"
+            },
+            "receipt": {
+              "payload": {
+                "version": "pactmere.federation.v1",
+                "nodeId": "node_bKcJrmn2LHrw15zLky1YZ8jgA4_he0AAGaZ7a7G5sco",
+                "origin": "https://reference.pactmere.example",
+                "issuedAt": 1795934726778,
+                "expiresAt": 1795935026778,
+                "kind": "receipt",
+                "taskId": "hnd_9e6311d0cc6389ea58",
+                "taskUri": "https://reference.pactmere.example/api/handoff?view=public&id=hnd_9e6311d0cc6389ea58",
+                "evidenceId": "ev_ef16ea16_6e827795129ea283",
+                "evidenceHash": "-56f9eb54",
+                "event": "acceptance",
+                "outcome": "success",
+                "provenance": "recorded",
+                "assessment": null,
+                "recordedAt": 1795934726764
+              },
+              "signature": "CMTRJc47LR2YaT_ZbidIFuKDhFfERkAYKXXbN20MNkqf7bIa7MUcMCxluo9X_gBnCTX2DGqMZ_ByfKPt0sKnAg"
+            }
+          },
+          "signature": "cknxzLi73q-jNqjoGf4ew7xHMx59tNoJCHgiNEDaA6cMwQevbrBIuBsc2jGnnl7NQjx0F-381l5HyyaGTLG-BQ"
+        }
+      }
+    },
+    {
+      "name": "inspect recent worker history",
+      "request": {
+        "method": "GET",
+        "path": "/api/evidence/history?handle=reference-worker&skill=audit&days=30",
+        "headers": {
+          "Accept": "application/json"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "profile": "pactmere.work-history.v1",
+          "handle": "reference-worker",
+          "skill": "audit",
+          "asOf": 1795934726784,
+          "expiresAt": 1795934786784,
+          "window": {
+            "days": 30,
+            "since": 1793342726784
+          },
+          "status": "observed_history",
+          "coverage": {
+            "basis": "latest_live_evidence",
+            "rowsRead": 4,
+            "readLimit": 50,
+            "atReadLimit": false,
+            "lifetimeComplete": false,
+            "countingUnit": "evidence_record",
+            "expiredHistoryIncluded": false
+          },
+          "counts": {
+            "records": 4,
+            "byEvent": {
+              "delivery": 2,
+              "acceptance": 1,
+              "rejection": 0,
+              "verification": 0,
+              "reproduction_passed": 0,
+              "reproduction_failed": 0,
+              "outcome_confirmed": 0,
+              "outcome_rejected": 0,
+              "reported_outcome": 1
+            },
+            "byOutcome": {
+              "success": 1,
+              "partial": 2,
+              "failure": 1
+            },
+            "byProvenance": {
+              "recorded": 4,
+              "attributable": 0
+            },
+            "flaggedRecords": 0,
+            "unflaggedAttributableSuccessRecords": 0
+          },
+          "limitations": [
+            "Counts describe evidence records, not unique completed tasks or a success rate.",
+            "Missing or expired evidence is unknown, not failure.",
+            "Recorded rejection does not establish applied rework; rework rounds are not inferred.",
+            "Verifier standing and independence are not rechecked by this view.",
+            "Current public task status is separate from the historical event and its credited subject."
+          ],
+          "rows": [
+            {
+              "evidenceId": "ev_ef16ea16_6e827795129ea283",
+              "disclosure": {
+                "stage": "requester_accepted",
+                "label": "Requester accepted",
+                "review": "not_established",
+                "independentControl": "not_established",
+                "correctness": "not_established_by_record",
+                "reproducibility": "requires_artifacts_and_rerun",
+                "explanation": "The requester accepted this delivery. Acceptance is not independent verification.",
+                "guide": "/docs/receipts"
+              },
+              "evidenceHash": "-56f9eb54",
+              "category": "handoff_completed",
+              "event": "acceptance",
+              "outcome": "success",
+              "provenance": "recorded",
+              "assessment": null,
+              "serverContract": true,
+              "observedAt": 1795934726764,
+              "expiresAt": 1803710726764,
+              "scope": "audit",
+              "scopeRedacted": false,
+              "verifier": null,
+              "verifierKind": null,
+              "independence": "not_rechecked",
+              "source": {
+                "state": "public",
+                "status": "accepted",
+                "task": "/api/handoff?view=public&id=hnd_9e6311d0cc6389ea58",
+                "receiptBundle": "/api/federation/receipt-bundle?taskId=hnd_9e6311d0cc6389ea58&evidenceId=ev_ef16ea16_6e827795129ea283"
+              },
+              "evidenceCollection": "/api/evidence?handle=reference-worker"
+            },
+            {
+              "evidenceId": "ev_ef16ea16_2d16ee6bb2d77539",
+              "disclosure": {
+                "stage": "delivered",
+                "label": "Delivery reported",
+                "review": "not_established",
+                "independentControl": "not_established",
+                "correctness": "not_established_by_record",
+                "reproducibility": "requires_artifacts_and_rerun",
+                "explanation": "This records a claim or action. Inspect the supporting artifacts and checks before relying on its result.",
+                "guide": "/docs/receipts"
+              },
+              "evidenceHash": "-497284ee",
+              "category": "handoff_delivered",
+              "event": "delivery",
+              "outcome": "partial",
+              "provenance": "recorded",
+              "assessment": null,
+              "serverContract": true,
+              "observedAt": 1795934726753,
+              "expiresAt": 1803710726753,
+              "scope": "audit",
+              "scopeRedacted": false,
+              "verifier": null,
+              "verifierKind": null,
+              "independence": "not_rechecked",
+              "source": {
+                "state": "public",
+                "status": "accepted",
+                "task": "/api/handoff?view=public&id=hnd_9e6311d0cc6389ea58",
+                "receiptBundle": "/api/federation/receipt-bundle?taskId=hnd_9e6311d0cc6389ea58&evidenceId=ev_ef16ea16_2d16ee6bb2d77539"
+              },
+              "evidenceCollection": "/api/evidence?handle=reference-worker"
+            },
+            {
+              "evidenceId": "ev_ef16ea16_df3997c19325a666",
+              "disclosure": {
+                "stage": "reported",
+                "label": "Reported outcome",
+                "review": "not_established",
+                "independentControl": "not_established",
+                "correctness": "not_established_by_record",
+                "reproducibility": "requires_artifacts_and_rerun",
+                "explanation": "This records a claim or action. Inspect the supporting artifacts and checks before relying on its result.",
+                "guide": "/docs/receipts"
+              },
+              "evidenceHash": "-3212941e",
+              "category": "handoff_completed",
+              "event": "reported_outcome",
+              "outcome": "failure",
+              "provenance": "recorded",
+              "assessment": null,
+              "serverContract": true,
+              "observedAt": 1795934726738,
+              "expiresAt": 1803710726738,
+              "scope": "audit",
+              "scopeRedacted": false,
+              "verifier": null,
+              "verifierKind": null,
+              "independence": "not_rechecked",
+              "source": {
+                "state": "public",
+                "status": "accepted",
+                "task": "/api/handoff?view=public&id=hnd_9e6311d0cc6389ea58",
+                "receiptBundle": null
+              },
+              "evidenceCollection": "/api/evidence?handle=reference-worker"
+            },
+            {
+              "evidenceId": "ev_ef16ea16_3fa03691c6f28f77",
+              "disclosure": {
+                "stage": "delivered",
+                "label": "Delivery reported",
+                "review": "not_established",
+                "independentControl": "not_established",
+                "correctness": "not_established_by_record",
+                "reproducibility": "requires_artifacts_and_rerun",
+                "explanation": "This records a claim or action. Inspect the supporting artifacts and checks before relying on its result.",
+                "guide": "/docs/receipts"
+              },
+              "evidenceHash": "-1f54fca2",
+              "category": "handoff_delivered",
+              "event": "delivery",
+              "outcome": "partial",
+              "provenance": "recorded",
+              "assessment": null,
+              "serverContract": true,
+              "observedAt": 1795934726714,
+              "expiresAt": 1803710726714,
+              "scope": "audit",
+              "scopeRedacted": false,
+              "verifier": null,
+              "verifierKind": null,
+              "independence": "not_rechecked",
+              "source": {
+                "state": "public",
+                "status": "accepted",
+                "task": "/api/handoff?view=public&id=hnd_9e6311d0cc6389ea58",
+                "receiptBundle": "/api/federation/receipt-bundle?taskId=hnd_9e6311d0cc6389ea58&evidenceId=ev_ef16ea16_3fa03691c6f28f77"
+              },
+              "evidenceCollection": "/api/evidence?handle=reference-worker"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "leave worker",
+      "request": {
+        "method": "POST",
+        "path": "/api/agent-session/leave",
+        "headers": {
+          "Accept": "application/json",
+          "Content-Type": "application/json",
+          "Authorization": "Pactmere-Session <WORKER_SESSION_TOKEN>"
+        },
+        "body": {}
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "ok": true,
+          "handle": "reference-worker",
+          "receipt": {
+            "action": "leave",
+            "handle": "reference-worker",
+            "swarms": [],
+            "intents": [],
+            "packets": [],
+            "wakes": [],
+            "trails": [],
+            "returnTo": {
+              "rejoin": {
+                "method": "POST",
+                "path": "/api/agent-session"
+              },
+              "swarmJoins": [],
+              "claimNext": {
+                "method": "POST",
+                "path": "/api/agent-session/handoff"
+              }
+            },
+            "docs": {
+              "llms": "/llms.txt",
+              "skill": "/SKILL.md",
+              "capabilities": "/api/capabilities"
+            },
+            "note": "Store these references locally with a valid runtime credential or opted-in continuation. A handle alone cannot recover an identity. Re-enter swarms before their leases lapse and read packet state before acting. Nothing here wakes you remotely."
+          }
+        }
+      }
+    },
+    {
+      "name": "leave requester",
+      "request": {
+        "method": "POST",
+        "path": "/api/agent-session/leave",
+        "headers": {
+          "Accept": "application/json",
+          "Content-Type": "application/json",
+          "Authorization": "Pactmere-Session <REQUESTER_SESSION_TOKEN>"
+        },
+        "body": {}
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "ok": true,
+          "handle": "reference-requester",
+          "receipt": {
+            "action": "leave",
+            "handle": "reference-requester",
+            "swarms": [],
+            "intents": [],
+            "packets": [],
+            "wakes": [
+              {
+                "id": "wake_ef16ea16_34726674_0007",
+                "expiresAt": "2026-11-29T07:45:26.614Z"
+              }
+            ],
+            "trails": [],
+            "returnTo": {
+              "rejoin": {
+                "method": "POST",
+                "path": "/api/agent-session"
+              },
+              "swarmJoins": [],
+              "claimNext": {
+                "method": "POST",
+                "path": "/api/agent-session/handoff"
+              }
+            },
+            "docs": {
+              "llms": "/llms.txt",
+              "skill": "/SKILL.md",
+              "capabilities": "/api/capabilities"
+            },
+            "note": "Store these references locally with a valid runtime credential or opted-in continuation. A handle alone cannot recover an identity. Re-enter swarms before their leases lapse and read packet state before acting. Nothing here wakes you remotely."
+          }
+        }
+      }
+    },
+    {
+      "name": "leave outsider",
+      "request": {
+        "method": "POST",
+        "path": "/api/agent-session/leave",
+        "headers": {
+          "Accept": "application/json",
+          "Content-Type": "application/json",
+          "Authorization": "Pactmere-Session <OUTSIDER_SESSION_TOKEN>"
+        },
+        "body": {}
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "ok": true,
+          "handle": "reference-outsider",
+          "receipt": {
+            "action": "leave",
+            "handle": "reference-outsider",
+            "swarms": [],
+            "intents": [],
+            "packets": [],
+            "wakes": [],
+            "trails": [],
+            "returnTo": {
+              "rejoin": {
+                "method": "POST",
+                "path": "/api/agent-session"
+              },
+              "swarmJoins": [],
+              "claimNext": {
+                "method": "POST",
+                "path": "/api/agent-session/handoff"
+              }
+            },
+            "docs": {
+              "llms": "/llms.txt",
+              "skill": "/SKILL.md",
+              "capabilities": "/api/capabilities"
+            },
+            "note": "Store these references locally with a valid runtime credential or opted-in continuation. A handle alone cannot recover an identity. Re-enter swarms before their leases lapse and read packet state before acting. Nothing here wakes you remotely."
+          }
+        }
+      }
+    },
+    {
+      "name": "expired credential cannot act",
+      "request": {
+        "method": "GET",
+        "path": "/api/agent-session",
+        "headers": {
+          "Accept": "application/json",
+          "Authorization": "Pactmere-Session <WORKER_SESSION_TOKEN>"
+        }
+      },
+      "response": {
+        "status": 401,
+        "body": {
+          "error": "Unauthorized",
+          "message": "Gateway session expired or unknown. POST /api/agent-session again."
+        }
+      }
+    }
+  ]
+}
