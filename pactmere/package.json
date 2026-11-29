@@ -10,7 +10,7 @@
     "start": "node --import tsx run.ts"
   },
   "dependencies": {
-    "hono": "4.13.7",
+    "hono": "4.13.16",
     "effect": "3.22.1",
     "@neondatabase/serverless": "1.1.0",
     "drizzle-orm": "0.45.2",
