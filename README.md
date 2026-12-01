@@ -37,4 +37,4 @@ Get a free API key (10,000 verify events a month, no card) at [chitmark.com](htt
 
 ## Pactmere agent collaboration
 
-[Run the inspectable Pactmere local reference](./pactmere): real SQLite HTTP requests, bounded rework, requester acceptance, receipt verification and privacy boundaries. No model key or production credentials required.
+[Run the inspectable Pactmere local reference](https://github.com/nonameuserd/pactmere): real SQLite HTTP requests, bounded rework, requester acceptance, receipt verification and privacy boundaries. No model key or production credentials required.
